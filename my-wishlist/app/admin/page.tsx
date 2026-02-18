@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Plus, LayoutGrid, X, Sparkles } from "lucide-react";
+import { Plus, LayoutGrid, X, Sparkles, Trash2 } from "lucide-react";
 import { Button } from "@/components/Button";
 import { GiftCard } from "@/components/GiftCard";
 import { Input } from "@/components/Input";
@@ -15,12 +15,20 @@ export default function Admin() {
   const [editingItem, setEditingItem] = useState<WishlistItem | null>(null);
   
   // Состояние формы
-  const [form, setForm] = useState<Partial<WishlistItem>>({ title: "", price: 0, link: "", image: "", description: "" });
+  // Используем links: [] по умолчанию. Если редактируем старый элемент без links, приводим его к структуре.
+  const [form, setForm] = useState<Partial<WishlistItem>>({ title: "", price: 0, links: [], image: "", description: "" });
 
   const refresh = () => {
     fetch("/api/gifts", { cache: "no-store" })
       .then(r => r.json())
-      .then(setItems)
+      .then(data => {
+        // Миграция данных на лету (если вдруг пришли старые данные)
+        const mapped = data.map((item: any) => ({
+            ...item,
+            links: item.links || (item.link ? [{ title: "Купить", url: item.link }] : [])
+        }));
+        setItems(mapped);
+      })
       .catch(err => console.error("Ошибка загрузки:", err));
   };
 
@@ -28,15 +36,37 @@ export default function Admin() {
 
   const handleEdit = (item: WishlistItem) => {
     setEditingItem(item);
-    setForm(item);
+    setForm({
+        ...item,
+        links: item.links || []
+    });
     setIsModalOpen(true);
   };
 
   const resetForm = () => {
-    setForm({ title: "", price: 0, link: "", image: "", description: "" });
+    setForm({ title: "", price: 0, links: [], image: "", description: "" });
     setEditingItem(null);
     setIsModalOpen(false);
   }
+
+  const handleAddLink = () => {
+    setForm({
+        ...form,
+        links: [...(form.links || []), { title: "", url: "" }]
+    });
+  };
+
+  const handleLinkChange = (index: number, field: "title" | "url", value: string) => {
+    const newLinks = [...(form.links || [])];
+    newLinks[index] = { ...newLinks[index], [field]: value };
+    setForm({ ...form, links: newLinks });
+  };
+
+  const handleRemoveLink = (index: number) => {
+    const newLinks = [...(form.links || [])];
+    newLinks.splice(index, 1);
+    setForm({ ...form, links: newLinks });
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -51,13 +81,28 @@ export default function Admin() {
         return;
     }
 
-    // Простая проверка URL
+    // Проверка URL картинки
     try {
-        if (form.link) new URL(form.link);
         if (form.image) new URL(form.image);
     } catch (_) {
-        alert("Введите корректный URL (начинается с http:// или https://)");
+        alert("Введите корректный URL картинки (начинается с http:// или https://)");
         return;
+    }
+
+    // Проверка ссылок
+    if (form.links) {
+        for (const link of form.links) {
+            if (!link.title || !link.url) {
+                alert("Заполните название и URL для всех ссылок");
+                return;
+            }
+            try {
+                new URL(link.url);
+            } catch (_) {
+                alert(`Некорректный URL: ${link.url}`);
+                return;
+            }
+        }
     }
 
 
@@ -98,8 +143,7 @@ export default function Admin() {
             </Link>
           </div>
           <Button onClick={() => {
-            setEditingItem(null);
-            setForm({ title: "", price: 0, link: "", image: "", description: "" });
+            resetForm();
             setIsModalOpen(true);
           }}>
             <Plus size={18} /> Добавить желание
@@ -134,9 +178,9 @@ export default function Admin() {
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative w-full max-w-lg bg-[#0c0c0e] border border-white/10 rounded-3xl p-8 shadow-2xl"
+              className="relative w-full max-w-lg bg-[#0c0c0e] border border-white/10 rounded-3xl p-8 shadow-2xl max-h-[90vh] overflow-y-auto"
             >
-              <div className="flex justify-between items-center mb-8">
+              <div className="flex justify-between items-center mb-8 sticky top-0 bg-[#0c0c0e] pb-4 z-10 border-b border-white/5">
                 <h2 className="text-2xl font-bold flex items-center gap-3">
                   <Sparkles className="text-violet-500" />
                   {editingItem ? "Редактировать желание" : "Новое желание"}
@@ -178,20 +222,50 @@ export default function Admin() {
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-xs font-bold uppercase tracking-widest text-zinc-500 ml-1">Ссылка на товар</label>
-                  <Input 
-                    value={form.link}
-                    onChange={(e) => setForm({...form, link: e.target.value})}
-                    placeholder="https://market.yandex.ru/..."
-                  />
+                   <div className="flex items-center justify-between">
+                     <label className="text-xs font-bold uppercase tracking-widest text-zinc-500 ml-1">Ссылки на магазины</label>
+                     <button type="button" onClick={handleAddLink} className="text-xs text-violet-400 hover:text-violet-300 flex items-center gap-1">
+                        <Plus size={12} /> Добавить ссылку
+                     </button>
+                   </div>
+
+                   <div className="space-y-3">
+                      {form.links && form.links.map((link, index) => (
+                          <div key={index} className="flex gap-2 items-center">
+                              <Input
+                                  placeholder="Название (напр. Яндекс)"
+                                  value={link.title}
+                                  onChange={(e) => handleLinkChange(index, "title", e.target.value)}
+                                  className="w-1/3 text-sm py-2"
+                              />
+                              <Input
+                                  placeholder="URL (https://...)"
+                                  value={link.url}
+                                  onChange={(e) => handleLinkChange(index, "url", e.target.value)}
+                                  className="flex-1 text-sm py-2"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveLink(index)}
+                                className="p-2 text-zinc-500 hover:text-red-500 transition-colors"
+                              >
+                                  <Trash2 size={16} />
+                              </button>
+                          </div>
+                      ))}
+                      {(!form.links || form.links.length === 0) && (
+                          <div className="text-sm text-zinc-600 italic px-2">Нет ссылок</div>
+                      )}
+                   </div>
                 </div>
 
                 <div className="space-y-2">
                   <label className="text-xs font-bold uppercase tracking-widest text-zinc-500 ml-1">Описание</label>
-                  <Input
-                    value={form.description}
+                  <textarea
+                    value={form.description || ""}
                     onChange={(e) => setForm({...form, description: e.target.value})}
-                    placeholder="Краткое описание"
+                    placeholder="Подробное описание..."
+                    className="w-full bg-zinc-900/50 border border-white/10 rounded-xl px-4 py-3 text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-violet-500/50 transition-all min-h-[100px] resize-y"
                   />
                 </div>
 

@@ -1,8 +1,13 @@
+export interface LinkItem {
+  title: string;
+  url: string;
+}
+
 export interface WishlistItem {
   id: number;
   title: string;
   price: number;
-  link: string;
   image: string;
+  links: LinkItem[];
   description?: string;
 }

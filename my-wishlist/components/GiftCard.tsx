@@ -1,10 +1,11 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { Trash2, Gift, Edit } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Trash2, Gift, Edit, ExternalLink } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 import { WishlistItem } from "@/lib/types";
+import { GiftDetailsModal } from "./GiftDetailsModal";
 
 interface GiftCardProps {
   item: WishlistItem;
@@ -15,6 +16,7 @@ interface GiftCardProps {
 
 export const GiftCard = ({ item, onDelete, onEdit, showActions = false }: GiftCardProps) => {
   const [imageError, setImageError] = useState(false);
+  const [isDetailsOpen, setIsDetailsOpen] = useState(false);
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('ru-RU', {
@@ -25,53 +27,77 @@ export const GiftCard = ({ item, onDelete, onEdit, showActions = false }: GiftCa
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-      className="group relative bg-zinc-900/40 backdrop-blur-xl border border-white/5 rounded-2xl overflow-hidden flex flex-col transition-all hover:border-white/10"
-    >
-      {/* КОНТЕЙНЕР КАРТИНКИ (ФИКСИРОВАННЫЙ) */}
-      <div className="relative h-48 w-full bg-zinc-800 overflow-hidden border-b border-white/5">
-        {!imageError && item.image ? (
-          <Image
-            src={item.image}
-            alt={item.title}
-            fill
-            className="object-cover transition-transform duration-500 group-hover:scale-110"
-            onError={() => setImageError(true)}
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center text-zinc-700"><Gift size={40} /></div>
-        )}
-        <div className="absolute bottom-2 left-2 px-2 py-1 bg-black/60 backdrop-blur-md rounded-lg border border-white/10 text-white text-[10px] font-bold">
-          {item.price ? formatPrice(item.price) : "Бесценно"}
+    <>
+      <motion.div
+        initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+        className="group relative bg-zinc-900/40 backdrop-blur-xl border border-white/5 rounded-2xl overflow-hidden flex flex-col transition-all hover:border-white/10"
+        onClick={() => !showActions && setIsDetailsOpen(true)}
+      >
+        {/* КОНТЕЙНЕР КАРТИНКИ (ФИКСИРОВАННЫЙ) */}
+        <div className={`relative h-48 w-full bg-zinc-800 overflow-hidden border-b border-white/5 ${!showActions ? "cursor-pointer" : ""}`}>
+          {!imageError && item.image ? (
+            <Image
+              src={item.image}
+              alt={item.title}
+              fill
+              className="object-cover transition-transform duration-500 group-hover:scale-110"
+              onError={() => setImageError(true)}
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center text-zinc-700"><Gift size={40} /></div>
+          )}
+          <div className="absolute bottom-2 left-2 px-2 py-1 bg-black/60 backdrop-blur-md rounded-lg border border-white/10 text-white text-[10px] font-bold">
+            {item.price ? formatPrice(item.price) : "Бесценно"}
+          </div>
         </div>
-      </div>
 
-      <div className="p-4 flex flex-col flex-grow">
-        <h3 className="text-base font-bold text-white mb-3 truncate" title={item.title}>{item.title}</h3>
-        <div className="mt-auto flex gap-2">
-          {item.link && (
-            <a href={item.link} target="_blank" className="flex-1 bg-white/5 hover:bg-white/10 text-zinc-300 rounded-lg py-2 text-center text-[10px] font-bold uppercase transition-all">
-              В магазин
-            </a>
-          )}
-          {showActions && (
-            <div className="flex gap-2">
-              {onEdit && (
-                 <button onClick={() => onEdit(item)} className="px-3 bg-blue-500/10 hover:bg-blue-500/20 text-blue-500 rounded-lg border border-blue-500/10 transition-colors">
-                  <Edit size={14} />
-                </button>
-              )}
-              {onDelete && (
-                <button onClick={() => onDelete(item.id)} className="px-3 bg-red-500/10 hover:bg-red-500/20 text-red-500 rounded-lg border border-red-500/10 transition-colors">
-                  <Trash2 size={14} />
-                </button>
-              )}
-            </div>
-          )}
+        <div className="p-4 flex flex-col flex-grow">
+          <h3 className="text-base font-bold text-white mb-3 truncate" title={item.title}>{item.title}</h3>
+          <div className="mt-auto flex gap-2">
+            {!showActions ? (
+              <button
+                onClick={(e) => { e.stopPropagation(); setIsDetailsOpen(true); }}
+                className="flex-1 bg-white/5 hover:bg-white/10 text-zinc-300 rounded-lg py-2 text-center text-[10px] font-bold uppercase transition-all"
+              >
+                Подробнее
+              </button>
+            ) : (
+              <div className="flex gap-2 w-full justify-end">
+                 {/* For admin, just show Edit/Delete */}
+                 {/* Maybe a small link icon if links exist */}
+                 {item.links && item.links.length > 0 && (
+                   <a
+                     href={item.links[0].url}
+                     target="_blank"
+                     onClick={(e) => e.stopPropagation()}
+                     className="px-3 bg-white/5 hover:bg-white/10 text-zinc-400 rounded-lg border border-white/5 flex items-center justify-center transition-colors"
+                     title={item.links[0].title}
+                   >
+                      <ExternalLink size={14} />
+                   </a>
+                 )}
+                {onEdit && (
+                   <button onClick={(e) => { e.stopPropagation(); onEdit(item); }} className="px-3 bg-blue-500/10 hover:bg-blue-500/20 text-blue-500 rounded-lg border border-blue-500/10 transition-colors">
+                    <Edit size={14} />
+                  </button>
+                )}
+                {onDelete && (
+                  <button onClick={(e) => { e.stopPropagation(); onDelete(item.id); }} className="px-3 bg-red-500/10 hover:bg-red-500/20 text-red-500 rounded-lg border border-red-500/10 transition-colors">
+                    <Trash2 size={14} />
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
         </div>
-      </div>
-    </motion.div>
+      </motion.div>
+
+      <AnimatePresence>
+        {isDetailsOpen && (
+          <GiftDetailsModal item={item} onClose={() => setIsDetailsOpen(false)} />
+        )}
+      </AnimatePresence>
+    </>
   );
 };
