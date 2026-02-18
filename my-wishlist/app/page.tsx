@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { GiftCard } from "@/components/ui";
+import { GiftCard } from "@/components/GiftCard";
+import { SkeletonCard } from "@/components/SkeletonCard";
+import { WishlistItem } from "@/lib/types";
 
 export default function PublicPage() {
-  const [items, setItems] = useState([]);
+  const [items, setItems] = useState<WishlistItem[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -34,12 +36,16 @@ export default function PublicPage() {
         </header>
 
         {loading ? (
-          <div className="text-center text-zinc-600 animate-pulse mt-20">Загрузка вдохновения...</div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+             {Array.from({ length: 6 }).map((_, i) => (
+               <SkeletonCard key={i} />
+             ))}
+          </div>
         ) : items.length === 0 ? (
           <div className="text-center text-zinc-500 mt-20">Список пока пуст...</div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {items.map((item: any) => (
+            {items.map((item) => (
               <GiftCard key={item.id} item={item} />
             ))}
           </div>
@@ -48,4 +54,3 @@ export default function PublicPage() {
     </main>
   );
 }
-
