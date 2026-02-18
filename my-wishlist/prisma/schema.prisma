@@ -1,0 +1,27 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// For local development in this sandbox, we use SQLite.
+// To switch to PostgreSQL (Supabase/Neon):
+// 1. Change provider to "postgresql"
+// 2. Update url in .env to your connection string
+// 3. Change `links String` to `links Json` in the Gift model below
+datasource db {
+  provider = "sqlite"
+}
+
+model Gift {
+  id          Int      @id @default(autoincrement())
+  title       String
+  price       Int
+  image       String
+  // In PostgreSQL, change this type to `Json`:
+  // links    Json
+  links       String
+  description String?
+  createdAt   DateTime @default(now())
+}

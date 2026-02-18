@@ -8,6 +8,7 @@ import { Input } from "@/components/Input";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { WishlistItem } from "@/lib/types";
+import { toast } from "sonner";
 
 export default function Admin() {
   const [items, setItems] = useState<WishlistItem[]>([]);
@@ -15,21 +16,23 @@ export default function Admin() {
   const [editingItem, setEditingItem] = useState<WishlistItem | null>(null);
   
   // Состояние формы
-  // Используем links: [] по умолчанию. Если редактируем старый элемент без links, приводим его к структуре.
   const [form, setForm] = useState<Partial<WishlistItem>>({ title: "", price: 0, links: [], image: "", description: "" });
 
   const refresh = () => {
     fetch("/api/gifts", { cache: "no-store" })
       .then(r => r.json())
       .then(data => {
-        // Миграция данных на лету (если вдруг пришли старые данные)
+        // Миграция данных на лету
         const mapped = data.map((item: any) => ({
             ...item,
             links: item.links || (item.link ? [{ title: "Купить", url: item.link }] : [])
         }));
         setItems(mapped);
       })
-      .catch(err => console.error("Ошибка загрузки:", err));
+      .catch(err => {
+        console.error("Ошибка загрузки:", err);
+        toast.error("Ошибка загрузки данных");
+      });
   };
 
   useEffect(() => { refresh(); }, []);
@@ -73,33 +76,31 @@ export default function Admin() {
 
     // Валидация
     if (!form.title) {
-        alert("Название обязательно");
+        toast.error("Название обязательно");
         return;
     }
     if (form.price === undefined || isNaN(Number(form.price))) {
-        alert("Цена должна быть числом");
+        toast.error("Цена должна быть числом");
         return;
     }
 
-    // Проверка URL картинки
     try {
         if (form.image) new URL(form.image);
     } catch (_) {
-        alert("Введите корректный URL картинки (начинается с http:// или https://)");
+        toast.error("Введите корректный URL картинки");
         return;
     }
 
-    // Проверка ссылок
     if (form.links) {
         for (const link of form.links) {
             if (!link.title || !link.url) {
-                alert("Заполните название и URL для всех ссылок");
+                toast.error("Заполните название и URL для всех ссылок");
                 return;
             }
             try {
                 new URL(link.url);
             } catch (_) {
-                alert(`Некорректный URL: ${link.url}`);
+                toast.error(`Некорректный URL: ${link.url}`);
                 return;
             }
         }
@@ -110,30 +111,48 @@ export default function Admin() {
       const method = editingItem ? "PATCH" : "POST";
       const body = editingItem ? { ...form, id: editingItem.id } : form;
 
+      const loadingToast = toast.loading("Сохранение...");
+
       const res = await fetch("/api/gifts", {
         method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
 
+      toast.dismiss(loadingToast);
+
       if (res.ok) {
+        toast.success(editingItem ? "Желание обновлено" : "Желание добавлено");
         resetForm();
         refresh();
+      } else {
+        toast.error("Ошибка при сохранении");
       }
     } catch (error) {
       console.error("Ошибка при сохранении:", error);
+      toast.error("Ошибка сети");
     }
   };
 
   const handleDelete = async (id: number) => {
+    // Используем нативный confirm, так как Sonner - это тосты, а не модалки подтверждения.
+    // Можно заменить на кастомный UI, но пока оставим confirm для скорости.
     if (confirm("Удалить это желание?")) {
-      await fetch(`/api/gifts?id=${id}`, { method: "DELETE" });
-      refresh();
+      const loadingToast = toast.loading("Удаление...");
+      try {
+        await fetch(`/api/gifts?id=${id}`, { method: "DELETE" });
+        toast.dismiss(loadingToast);
+        toast.success("Желание удалено");
+        refresh();
+      } catch (e) {
+        toast.dismiss(loadingToast);
+        toast.error("Ошибка удаления");
+      }
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#09090b] p-6 md:p-10 text-white">
+    <div className="min-h-screen bg-[#09090b] p-6 md:p-10 text-white font-sans">
       <div className="max-w-6xl mx-auto">
         <nav className="flex items-center justify-between mb-12 pb-6 border-b border-white/5">
           <div className="flex items-center gap-6">

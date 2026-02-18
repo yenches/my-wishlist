@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
+import { Manrope } from "next/font/google";
+import { Toaster } from "sonner";
 import "./globals.css";
+
+const manrope = Manrope({ subsets: ["latin", "cyrillic"] });
 
 export const metadata: Metadata = {
   title: "My Wishlist",
@@ -13,7 +17,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="font-sans antialiased">{children}</body>
+      <body className={`${manrope.className} antialiased`}>
+        {children}
+        <Toaster theme="dark" position="top-right" />
+      </body>
     </html>
   );
 }
