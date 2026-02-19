@@ -49,7 +49,7 @@
 
 body {
   color: rgb(var(--foreground-rgb));
-  background: rgb(var(--background-start-rgb));
+  background: transparent;
   min-height: 100vh;
 }
 

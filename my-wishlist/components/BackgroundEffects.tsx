@@ -16,11 +16,11 @@ export function BackgroundEffects() {
       {/* Aurora Background */}
       <div className="fixed inset-0 -z-50 overflow-hidden pointer-events-none bg-background">
         {/* Shimmering Gradient */}
-        <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/10 via-purple-500/10 to-pink-500/10 animate-gradient-xy bg-[length:400%_400%]" />
+        <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/20 via-purple-500/20 to-pink-500/20 animate-gradient-xy bg-[length:400%_400%]" />
 
-        <div className="absolute top-[-10%] left-[-10%] w-[50vw] h-[50vw] bg-purple-600/20 rounded-full blur-[120px] animate-blob" />
-        <div className="absolute top-[20%] right-[-10%] w-[40vw] h-[40vw] bg-indigo-600/20 rounded-full blur-[100px] animate-blob animation-delay-2000" />
-        <div className="absolute bottom-[-10%] left-[20%] w-[60vw] h-[60vw] bg-blue-600/10 rounded-full blur-[140px] animate-blob animation-delay-4000" />
+        <div className="absolute top-[-10%] left-[-10%] w-[50vw] h-[50vw] bg-purple-500/40 rounded-full blur-[100px] animate-blob mix-blend-screen opacity-70" />
+        <div className="absolute top-[20%] right-[-10%] w-[40vw] h-[40vw] bg-indigo-500/40 rounded-full blur-[100px] animate-blob animation-delay-2000 mix-blend-screen opacity-70" />
+        <div className="absolute bottom-[-10%] left-[20%] w-[60vw] h-[60vw] bg-blue-500/40 rounded-full blur-[100px] animate-blob animation-delay-4000 mix-blend-screen opacity-70" />
       </div>
 
       {/* Noise Texture */}

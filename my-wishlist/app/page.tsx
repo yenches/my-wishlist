@@ -39,7 +39,7 @@ export default function PublicPage() {
   };
 
   return (
-    <main className="min-h-screen p-6 md:p-12 relative overflow-hidden bg-background text-zinc-100 font-sans">
+    <main className="min-h-screen p-6 md:p-12 relative overflow-hidden bg-transparent text-zinc-100 font-sans">
       {/* Global BackgroundEffects handles the background now, removing the local blob to avoid clutter */}
 
       <div className="max-w-6xl mx-auto relative z-10">

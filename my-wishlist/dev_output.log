@@ -1,0 +1,29 @@
+
+> my-wishlist@0.1.0 dev
+> next dev
+
+▲ Next.js 16.1.6 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.0.2:3000
+- Environments: .env
+
+✓ Starting...
+✓ Ready in 2.4s
+ GET / 200 in 2.4s (compile: 1923ms, render: 523ms)
+ GET /api/gifts 200 in 492ms (compile: 386ms, render: 106ms)
+⨯ The requested resource "https://placehold.co/400" has type "image/svg+xml" but dangerouslyAllowSVG is disabled. Consider adding the "unoptimized" property to the <Image>.
+ GET / 200 in 243ms (compile: 76ms, render: 168ms)
+ GET /api/gifts 200 in 17ms (compile: 4ms, render: 13ms)
+⨯ The requested resource "https://placehold.co/400" has type "image/svg+xml" but dangerouslyAllowSVG is disabled. Consider adding the "unoptimized" property to the <Image>.
+ GET / 200 in 376ms (compile: 140ms, render: 235ms)
+ GET /api/gifts 200 in 27ms (compile: 10ms, render: 17ms)
+⨯ The requested resource "https://placehold.co/400" has type "image/svg+xml" but dangerouslyAllowSVG is disabled. Consider adding the "unoptimized" property to the <Image>.
+ GET / 200 in 231ms (compile: 89ms, render: 141ms)
+ GET /api/gifts 200 in 13ms (compile: 4ms, render: 9ms)
+⨯ The requested resource "https://placehold.co/400" has type "image/svg+xml" but dangerouslyAllowSVG is disabled. Consider adding the "unoptimized" property to the <Image>.
+ GET / 200 in 206ms (compile: 76ms, render: 130ms)
+ GET /api/gifts 200 in 15ms (compile: 5ms, render: 10ms)
+⨯ The requested resource "https://placehold.co/400" has type "image/svg+xml" but dangerouslyAllowSVG is disabled. Consider adding the "unoptimized" property to the <Image>.
+ GET / 200 in 195ms (compile: 69ms, render: 126ms)
+ GET /api/gifts 200 in 11ms (compile: 4ms, render: 7ms)
+⨯ The requested resource "https://placehold.co/400" has type "image/svg+xml" but dangerouslyAllowSVG is disabled. Consider adding the "unoptimized" property to the <Image>.
