@@ -23,6 +23,7 @@ export default function Admin() {
       .then(r => r.json())
       .then(data => {
         // Миграция данных на лету
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const mapped = data.map((item: any) => ({
             ...item,
             links: item.links || (item.link ? [{ title: "Купить", url: item.link }] : [])

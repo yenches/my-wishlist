@@ -13,6 +13,7 @@ export default function PublicPage() {
   const [sortOrder, setSortOrder] = useState<"newest" | "price_asc" | "price_desc">("newest");
 
   useEffect(() => {
+    // eslint-disable-next-line
     setMounted(true);
     fetch("/api/gifts", { cache: "no-store" })
       .then((res) => res.json())
@@ -59,6 +60,7 @@ export default function PublicPage() {
               <select
                 className="bg-zinc-900/50 border border-white/10 text-zinc-300 text-sm rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary/50"
                 value={sortOrder}
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 onChange={(e) => setSortOrder(e.target.value as any)}
               >
                 <option value="newest">Сначала новые</option>

@@ -12,6 +12,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
 # Generate Prisma Client
+ENV DATABASE_URL="file:./dev.db"
 RUN npx prisma generate
 
 # Build the Next.js application

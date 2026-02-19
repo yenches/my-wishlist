@@ -30,6 +30,8 @@ jobs:
         run: npm run lint
 
       - name: Validate Prisma Schema
+        env:
+          DATABASE_URL: "file:./dev.db"
         run: npx prisma validate
 
       - name: Build Docker Image
