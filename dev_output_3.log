@@ -1,0 +1,43 @@
+
+> my-wishlist@0.1.0 dev
+> next dev
+
+▲ Next.js 16.1.6 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.0.2:3000
+
+✓ Starting...
+✓ Ready in 1450ms
+ GET / 200 in 1678ms (compile: 1175ms, render: 503ms)
+⨯ Error [PrismaClientInitializationError]:
+Invalid `{imported module ./lib/prisma.ts}["default"].gift.findMany()` invocation in
+/app/my-wishlist/.next/dev/server/chunks/[root-of-the-server]__8da7d7a7._.js:81:153
+
+  78 ;
+  79 const dynamic = "force-dynamic";
+  80 async function GET() {
+→ 81     const gifts = await {imported module ./lib/prisma.ts}["default"].gift.findMany(
+error: Environment variable not found: DATABASE_URL.
+  -->  schema.prisma:15
+   |
+14 |   provider = "sqlite"
+15 |   url      = env("DATABASE_URL")
+   |
+
+Validation Error Count: 1
+    at <unknown> (app/api/gifts/route.ts:8:35)
+    at <unknown> (-->  schema.prisma:15)
+    at async GET (app/api/gifts/route.ts:8:17)
+   6 |
+   7 | export async function GET() {
+>  8 |   const gifts = await prisma.gift.findMany({
+     |                                   ^
+   9 |     orderBy: { createdAt: 'desc' }
+  10 |   });
+  11 | {
+  clientVersion: '5.22.0',
+  errorCode: undefined
+}
+ GET /api/gifts 500 in 980ms (compile: 273ms, render: 706ms)
+  Reload env: .env
+[?25h
