@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Manrope } from "next/font/google";
 import { Toaster } from "sonner";
+import { BackgroundEffects } from "@/components/BackgroundEffects";
 import "./globals.css";
 
 const manrope = Manrope({ subsets: ["latin", "cyrillic"] });
@@ -18,6 +19,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${manrope.className} antialiased`}>
+        <BackgroundEffects />
         {children}
         <Toaster theme="dark" position="top-right" />
       </body>

@@ -12,6 +12,7 @@ generator client {
 // 3. Change `links String` to `links Json` in the Gift model below
 datasource db {
   provider = "sqlite"
+  url      = env("DATABASE_URL")
 }
 
 model Gift {
