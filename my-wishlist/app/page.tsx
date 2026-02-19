@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { GiftCard } from "@/components/GiftCard";
 import { SkeletonCard } from "@/components/SkeletonCard";
 import { WishlistItem } from "@/lib/types";
@@ -26,10 +27,20 @@ export default function PublicPage() {
     return 0; // "newest" is default from API (by id/createdAt)
   });
 
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1,
+        delayChildren: 0.2
+      }
+    }
+  };
+
   return (
     <main className="min-h-screen p-6 md:p-12 relative overflow-hidden bg-background text-zinc-100 font-sans">
-      {/* Фоновый свет */}
-      <div className="fixed top-[-20%] left-[50%] -translate-x-1/2 w-[800px] h-[800px] bg-primary/10 rounded-full blur-[120px] pointer-events-none" />
+      {/* Global BackgroundEffects handles the background now, removing the local blob to avoid clutter */}
 
       <div className="max-w-6xl mx-auto relative z-10">
         <header className="flex flex-col items-center mb-12 space-y-4">
@@ -63,11 +74,16 @@ export default function PublicPage() {
         ) : items.length === 0 ? (
           <div className="text-center text-zinc-500 mt-20">Список пока пуст...</div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <motion.div
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pb-32"
+          >
             {sortedItems.map((item) => (
               <GiftCard key={item.id} item={item} />
             ))}
-          </div>
+          </motion.div>
         )}
       </div>
     </main>
