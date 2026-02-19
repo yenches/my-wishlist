@@ -15,6 +15,9 @@ export function BackgroundEffects() {
     <>
       {/* Aurora Background */}
       <div className="fixed inset-0 -z-50 overflow-hidden pointer-events-none bg-background">
+        {/* Shimmering Gradient */}
+        <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/10 via-purple-500/10 to-pink-500/10 animate-gradient-xy bg-[length:400%_400%]" />
+
         <div className="absolute top-[-10%] left-[-10%] w-[50vw] h-[50vw] bg-purple-600/20 rounded-full blur-[120px] animate-blob" />
         <div className="absolute top-[20%] right-[-10%] w-[40vw] h-[40vw] bg-indigo-600/20 rounded-full blur-[100px] animate-blob animation-delay-2000" />
         <div className="absolute bottom-[-10%] left-[20%] w-[60vw] h-[60vw] bg-blue-600/10 rounded-full blur-[140px] animate-blob animation-delay-4000" />
