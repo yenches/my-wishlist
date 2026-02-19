@@ -8,10 +8,7 @@ const nextConfig = {
       },
     ],
   },
-  devIndicators: {
-    buildActivity: false,
-    appIsrStatus: false,
-  },
+  devIndicators: false,
 };
 
 module.exports = nextConfig;

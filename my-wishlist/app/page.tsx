@@ -9,9 +9,11 @@ import { WishlistItem } from "@/lib/types";
 export default function PublicPage() {
   const [items, setItems] = useState<WishlistItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [mounted, setMounted] = useState(false);
   const [sortOrder, setSortOrder] = useState<"newest" | "price_asc" | "price_desc">("newest");
 
   useEffect(() => {
+    setMounted(true);
     fetch("/api/gifts", { cache: "no-store" })
       .then((res) => res.json())
       .then((data) => {
@@ -52,17 +54,20 @@ export default function PublicPage() {
           </h1>
 
           {/* Сортировка */}
-          <div className="mt-8">
-            <select
-              suppressHydrationWarning
-              className="bg-zinc-900/50 border border-white/10 text-zinc-300 text-sm rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary/50"
-              value={sortOrder}
-              onChange={(e) => setSortOrder(e.target.value as any)}
-            >
-              <option value="newest">Сначала новые</option>
-              <option value="price_asc">Сначала дешевые</option>
-              <option value="price_desc">Сначала дорогие</option>
-            </select>
+          <div className="mt-8 h-10">
+            {mounted ? (
+              <select
+                className="bg-zinc-900/50 border border-white/10 text-zinc-300 text-sm rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary/50"
+                value={sortOrder}
+                onChange={(e) => setSortOrder(e.target.value as any)}
+              >
+                <option value="newest">Сначала новые</option>
+                <option value="price_asc">Сначала дешевые</option>
+                <option value="price_desc">Сначала дорогие</option>
+              </select>
+            ) : (
+              <div className="bg-zinc-900/50 border border-white/10 h-9 w-[150px] rounded-lg animate-pulse" />
+            )}
           </div>
         </header>
 
