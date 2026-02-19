@@ -18,7 +18,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${manrope.className} antialiased`}>
+      <body className={`${manrope.className} antialiased`} suppressHydrationWarning>
         <BackgroundEffects />
         {children}
         <Toaster theme="dark" position="top-right" />

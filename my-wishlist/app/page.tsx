@@ -54,6 +54,7 @@ export default function PublicPage() {
           {/* Сортировка */}
           <div className="mt-8">
             <select
+              suppressHydrationWarning
               className="bg-zinc-900/50 border border-white/10 text-zinc-300 text-sm rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary/50"
               value={sortOrder}
               onChange={(e) => setSortOrder(e.target.value as any)}
