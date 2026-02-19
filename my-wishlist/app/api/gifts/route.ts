@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
-import { WishlistItem, LinkItem } from '@/lib/types';
+import { LinkItem } from '@/lib/types';
 
 export const dynamic = "force-dynamic";
 
@@ -43,6 +43,7 @@ export async function PATCH(req: Request) {
 
   if (!id) return NextResponse.json({ error: 'ID required' }, { status: 400 });
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const dataToUpdate: any = { ...updates };
 
   if (dataToUpdate.links) {
@@ -61,7 +62,7 @@ export async function PATCH(req: Request) {
         ...updatedGift,
         links: JSON.parse(updatedGift.links),
     });
-  } catch (error) {
+  } catch (_) {
     return NextResponse.json({ error: 'Update failed' }, { status: 500 });
   }
 }
@@ -77,7 +78,7 @@ export async function DELETE(req: Request) {
       where: { id: Number(id) },
     });
     return NextResponse.json({ success: true });
-  } catch (error) {
+  } catch (_) {
     return NextResponse.json({ error: 'Delete failed' }, { status: 500 });
   }
 }

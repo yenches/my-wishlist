@@ -1,5 +1,3 @@
-import { cn } from "@/lib/utils";
-
 export const SkeletonCard = () => {
   return (
     <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/5 rounded-2xl overflow-hidden flex flex-col h-[320px] animate-pulse">
