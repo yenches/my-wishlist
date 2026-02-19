@@ -1,36 +1,105 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# My Wishlist
+
+This is a Next.js application for managing and sharing a wishlist. It uses Tailwind CSS for styling, Framer Motion for animations, and Prisma ORM with SQLite for data persistence.
+
+## Features
+
+- **Public Wishlist:** View items with sorting (Newest, Price Ascending, Price Descending).
+- **Admin Panel:** Manage wishlist items (Add, Edit, Delete). Accessible at `/admin`.
+- **Responsive Design:** Optimized for mobile and desktop.
+- **Dockerized:** Ready for deployment with Docker and Docker Compose.
+
+## Prerequisites
+
+- [Node.js](https://nodejs.org/) (v18 or higher)
+- [Docker](https://www.docker.com/) & Docker Compose (optional, for containerized run)
 
 ## Getting Started
 
-First, run the development server:
+### 1. Local Development
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1.  **Clone the repository:**
+    ```bash
+    git clone <repository-url>
+    cd my-wishlist
+    ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2.  **Install dependencies:**
+    ```bash
+    npm install
+    ```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+3.  **Setup Environment Variables:**
+    Copy `.env.example` to `.env`:
+    ```bash
+    cp .env.example .env
+    ```
+    Ensure `DATABASE_URL="file:./dev.db"` is set.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+4.  **Initialize Database:**
+    Generate the Prisma client and push the schema to the SQLite database:
+    ```bash
+    npx prisma generate
+    npx prisma db push
+    ```
 
-## Learn More
+5.  **Run the development server:**
+    ```bash
+    npm run dev
+    ```
 
-To learn more about Next.js, take a look at the following resources:
+    Open [http://localhost:3000](http://localhost:3000) with your browser.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 2. Running with Docker Compose (Recommended)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+This is the easiest way to run the application in a production-like environment with persistent data.
 
-## Deploy on Vercel
+1.  **Build and start the container:**
+    ```bash
+    docker-compose up -d --build
+    ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+    The application will be available at [http://localhost:3000](http://localhost:3000).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+2.  **Data Persistence:**
+    The SQLite database is stored in the `./data` directory on your host machine, mapped to `/app/data` inside the container. This ensures your wishlist items are saved even if you restart the container.
+
+3.  **Stop the container:**
+    ```bash
+    docker-compose down
+    ```
+
+### 3. Running with Docker (Manual)
+
+If you prefer to build and run the image manually without Compose:
+
+1.  **Build the image:**
+    ```bash
+    docker build -t my-wishlist .
+    ```
+
+2.  **Run the container:**
+    ```bash
+    docker run -p 3000:3000 -v $(pwd)/data:/app/data my-wishlist
+    ```
+    *Note: The volume mapping `-v $(pwd)/data:/app/data` is crucial for persisting the database.*
+
+## Project Structure
+
+- `app/`: Next.js App Router pages and API routes.
+- `components/`: Reusable UI components.
+- `lib/`: Utility functions and Prisma client instance.
+- `prisma/`: Database schema and migrations.
+- `public/`: Static assets.
+
+## CI/CD
+
+The project includes a GitHub Actions workflow (`.github/workflows/ci.yml`) that automatically:
+- Installs dependencies.
+- Runs linting (`npm run lint`).
+- Validates the Prisma schema.
+- Verifies the Docker build.
+
+## License
+
+MIT
