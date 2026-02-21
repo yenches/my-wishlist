@@ -23,7 +23,7 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   const body = await req.json();
-  const { title, price, image, links, description, owner } = body;
+  const { title, price, image, links, description, owner, isReserved } = body;
 
   const newGift = await prisma.gift.create({
     data: {
@@ -33,6 +33,7 @@ export async function POST(req: Request) {
       links: JSON.stringify(links || []),
       description: description || null,
       owner: owner || "vadim",
+      isReserved: isReserved || false,
     },
   });
 

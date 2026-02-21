@@ -17,7 +17,7 @@ export default function Admin() {
   const [filterOwner, setFilterOwner] = useState<string>("all");
   
   // Состояние формы
-  const [form, setForm] = useState<Partial<WishlistItem>>({ title: "", price: 0, links: [], image: "", description: "", owner: "vadim" });
+  const [form, setForm] = useState<Partial<WishlistItem>>({ title: "", price: 0, links: [], image: "", description: "", owner: "vadim", isReserved: false });
 
   const refresh = () => {
     fetch("/api/gifts", { cache: "no-store" })
@@ -49,7 +49,7 @@ export default function Admin() {
   };
 
   const resetForm = () => {
-    setForm({ title: "", price: 0, links: [], image: "", description: "", owner: "vadim" });
+    setForm({ title: "", price: 0, links: [], image: "", description: "", owner: "vadim", isReserved: false });
     setEditingItem(null);
     setIsModalOpen(false);
   }
@@ -233,21 +233,33 @@ export default function Admin() {
 
               <form onSubmit={handleSubmit} className="space-y-5">
                 <div className="space-y-2">
-                   <label className="text-xs font-bold uppercase tracking-widest text-zinc-500 ml-1">Владелец</label>
-                   <div className="flex gap-4 p-2 bg-zinc-900/50 rounded-xl border border-white/5">
-                      {["vadim", "margarita"].map((o) => (
-                        <label key={o} className="flex items-center gap-2 cursor-pointer hover:text-white transition-colors text-zinc-400">
-                           <input
-                              type="radio"
-                              name="owner"
-                              value={o}
-                              checked={(form.owner || "vadim") === o}
-                              onChange={(e) => setForm({...form, owner: e.target.value})}
+                   <label className="text-xs font-bold uppercase tracking-widest text-zinc-500 ml-1">Владелец и Статус</label>
+                   <div className="flex flex-wrap gap-4 p-2 bg-zinc-900/50 rounded-xl border border-white/5 items-center justify-between">
+                      <div className="flex gap-4">
+                          {["vadim", "margarita"].map((o) => (
+                            <label key={o} className="flex items-center gap-2 cursor-pointer hover:text-white transition-colors text-zinc-400">
+                              <input
+                                  type="radio"
+                                  name="owner"
+                                  value={o}
+                                  checked={(form.owner || "vadim") === o}
+                                  onChange={(e) => setForm({...form, owner: e.target.value})}
+                                  className="accent-violet-500 w-4 h-4"
+                              />
+                              <span className="capitalize text-sm font-medium">{o}</span>
+                            </label>
+                          ))}
+                      </div>
+
+                      <label className="flex items-center gap-2 cursor-pointer hover:text-white transition-colors text-zinc-400 pl-4 border-l border-white/10">
+                          <input
+                              type="checkbox"
+                              checked={form.isReserved || false}
+                              onChange={(e) => setForm({...form, isReserved: e.target.checked})}
                               className="accent-violet-500 w-4 h-4"
-                           />
-                           <span className="capitalize text-sm font-medium">{o}</span>
-                        </label>
-                      ))}
+                          />
+                          <span className="text-sm font-medium">Зарезервировано</span>
+                      </label>
                    </div>
                 </div>
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { Trash2, Gift, Edit, ExternalLink } from "lucide-react";
+import { Trash2, Gift, Edit, ExternalLink, Lock } from "lucide-react";
 import Image from "next/image";
 import { useState, useRef } from "react";
 import { WishlistItem } from "@/lib/types";
@@ -12,9 +12,10 @@ interface GiftCardProps {
   onDelete?: (id: number) => void;
   onEdit?: (item: WishlistItem) => void;
   showActions?: boolean;
+  theme?: "vadim" | "margarita";
 }
 
-export const GiftCard = ({ item, onDelete, onEdit, showActions = false }: GiftCardProps) => {
+export const GiftCard = ({ item, onDelete, onEdit, showActions = false, theme }: GiftCardProps) => {
   const [imageError, setImageError] = useState(false);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -36,6 +37,26 @@ export const GiftCard = ({ item, onDelete, onEdit, showActions = false }: GiftCa
     cardRef.current.style.setProperty("--mouse-y", `${y}px`);
   };
 
+  const themeStyles = {
+    vadim: {
+        border: "hover:border-violet-500/50",
+        shadow: "hover:shadow-violet-500/20",
+        glow: "rgba(139,92,246,0.15)",
+    },
+    margarita: {
+        border: "hover:border-pink-500/50",
+        shadow: "hover:shadow-pink-500/20",
+        glow: "rgba(236,72,153,0.15)",
+    },
+    default: {
+        border: "hover:border-white/20",
+        shadow: "hover:shadow-white/5",
+        glow: "rgba(255,255,255,0.06)",
+    }
+  };
+
+  const currentTheme = theme ? themeStyles[theme] : themeStyles.default;
+
   return (
     <>
       <motion.div
@@ -46,14 +67,14 @@ export const GiftCard = ({ item, onDelete, onEdit, showActions = false }: GiftCa
         }}
         ref={cardRef}
         onMouseMove={handleMouseMove}
-        className="group relative bg-zinc-900/40 backdrop-blur-xl border border-white/5 rounded-2xl overflow-hidden flex flex-col transition-all duration-300 hover:border-white/20 hover:shadow-2xl hover:-translate-y-1"
+        className={`group relative bg-zinc-900/40 backdrop-blur-xl border border-white/5 rounded-2xl overflow-hidden flex flex-col transition-all duration-300 ${currentTheme.border} hover:shadow-2xl ${currentTheme.shadow} hover:-translate-y-2`}
         onClick={() => !showActions && setIsDetailsOpen(true)}
       >
         {/* Spotlight Effect */}
         <div
           className="pointer-events-none absolute -inset-px opacity-0 transition duration-300 group-hover:opacity-100 z-10"
           style={{
-            background: `radial-gradient(600px circle at var(--mouse-x) var(--mouse-y), rgba(255,255,255,0.06), transparent 40%)`,
+            background: `radial-gradient(600px circle at var(--mouse-x) var(--mouse-y), ${currentTheme.glow}, transparent 40%)`,
           }}
         />
 
@@ -64,20 +85,33 @@ export const GiftCard = ({ item, onDelete, onEdit, showActions = false }: GiftCa
               src={item.image}
               alt={item.title}
               fill
-              className="object-cover transition-transform duration-700 group-hover:scale-105"
+              className={`object-cover transition-transform duration-700 group-hover:scale-105 ${item.isReserved ? 'grayscale' : ''}`}
               onError={() => setImageError(true)}
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center text-zinc-700"><Gift size={40} /></div>
           )}
+
+          {/* Price Badge */}
           <div className="absolute bottom-3 left-3 px-2.5 py-1 bg-black/60 backdrop-blur-md rounded-lg border border-white/10 text-white text-xs font-bold z-20">
             {item.price ? formatPrice(item.price) : "Бесценно"}
           </div>
+
+          {/* Reserved Badge */}
+          {item.isReserved && (
+             <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] z-10 flex items-center justify-center">
+                <div className="px-4 py-2 bg-black/80 backdrop-blur-md rounded-xl border border-white/10 text-white text-sm font-bold uppercase tracking-widest flex items-center gap-2 shadow-xl transform rotate-[-5deg]">
+                    <Lock size={14} /> Reserved
+                </div>
+             </div>
+          )}
         </div>
 
         <div className="p-5 flex flex-col flex-grow relative z-20">
-          <h3 className="text-lg font-bold text-white mb-3 truncate leading-tight" title={item.title}>{item.title}</h3>
+          <h3 className={`text-lg font-bold mb-3 truncate leading-tight transition-colors ${item.isReserved ? 'text-zinc-400' : 'text-white'}`} title={item.title}>
+            {item.title}
+          </h3>
 
           <div className="mt-auto flex gap-2">
             {!showActions ? (

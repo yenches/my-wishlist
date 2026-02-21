@@ -1,0 +1,105 @@
+
+> my-wishlist@0.1.0 dev
+> next dev
+
+▲ Next.js 16.1.6 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.0.2:3000
+
+✓ Starting...
+✓ Ready in 741ms
+○ Compiling / ...
+ GET / 200 in 7.2s (compile: 6.8s, render: 482ms)
+ GET /vadim 200 in 3.1s (compile: 2.9s, render: 207ms)
+⨯ Error [PrismaClientInitializationError]:
+Invalid `{imported module ./lib/prisma.ts}["default"].gift.findMany()` invocation in
+/app/my-wishlist/.next/dev/server/chunks/[root-of-the-server]__8da7d7a7._.js:83:153
+
+  80 async function GET(req) {
+  81     const { searchParams } = new URL(req.url);
+  82     const owner = searchParams.get('owner');
+→ 83     const gifts = await {imported module ./lib/prisma.ts}["default"].gift.findMany(
+error: Environment variable not found: DATABASE_URL.
+  -->  schema.prisma:15
+   |
+14 |   provider = "sqlite"
+15 |   url      = env("DATABASE_URL")
+   |
+
+Validation Error Count: 1
+    at <unknown> (app/api/gifts/route.ts:11:35)
+    at <unknown> (-->  schema.prisma:15)
+    at async GET (app/api/gifts/route.ts:11:17)
+   9 |   const owner = searchParams.get('owner');
+  10 |
+> 11 |   const gifts = await prisma.gift.findMany({
+     |                                   ^
+  12 |     where: owner ? { owner } : undefined,
+  13 |     orderBy: { createdAt: 'desc' }
+  14 |   }); {
+  clientVersion: '5.22.0',
+  errorCode: undefined
+}
+ GET /api/gifts?owner=vadim 500 in 1151ms (compile: 820ms, render: 330ms)
+ GET /margarita 200 in 138ms (compile: 50ms, render: 88ms)
+⨯ Error [PrismaClientInitializationError]:
+Invalid `{imported module ./lib/prisma.ts}["default"].gift.findMany()` invocation in
+/app/my-wishlist/.next/dev/server/chunks/[root-of-the-server]__8da7d7a7._.js:83:153
+
+  80 async function GET(req) {
+  81     const { searchParams } = new URL(req.url);
+  82     const owner = searchParams.get('owner');
+→ 83     const gifts = await {imported module ./lib/prisma.ts}["default"].gift.findMany(
+error: Environment variable not found: DATABASE_URL.
+  -->  schema.prisma:15
+   |
+14 |   provider = "sqlite"
+15 |   url      = env("DATABASE_URL")
+   |
+
+Validation Error Count: 1
+    at <unknown> (app/api/gifts/route.ts:11:35)
+    at <unknown> (-->  schema.prisma:15)
+    at async GET (app/api/gifts/route.ts:11:17)
+   9 |   const owner = searchParams.get('owner');
+  10 |
+> 11 |   const gifts = await prisma.gift.findMany({
+     |                                   ^
+  12 |     where: owner ? { owner } : undefined,
+  13 |     orderBy: { createdAt: 'desc' }
+  14 |   }); {
+  clientVersion: '5.22.0',
+  errorCode: undefined
+}
+ GET /api/gifts?owner=margarita 500 in 376ms (compile: 11ms, render: 366ms)
+ GET /admin 200 in 1174ms (compile: 1061ms, render: 113ms)
+⨯ Error [PrismaClientInitializationError]:
+Invalid `{imported module ./lib/prisma.ts}["default"].gift.findMany()` invocation in
+/app/my-wishlist/.next/dev/server/chunks/[root-of-the-server]__8da7d7a7._.js:83:153
+
+  80 async function GET(req) {
+  81     const { searchParams } = new URL(req.url);
+  82     const owner = searchParams.get('owner');
+→ 83     const gifts = await {imported module ./lib/prisma.ts}["default"].gift.findMany(
+error: Environment variable not found: DATABASE_URL.
+  -->  schema.prisma:15
+   |
+14 |   provider = "sqlite"
+15 |   url      = env("DATABASE_URL")
+   |
+
+Validation Error Count: 1
+    at <unknown> (app/api/gifts/route.ts:11:35)
+    at <unknown> (-->  schema.prisma:15)
+    at async GET (app/api/gifts/route.ts:11:17)
+   9 |   const owner = searchParams.get('owner');
+  10 |
+> 11 |   const gifts = await prisma.gift.findMany({
+     |                                   ^
+  12 |     where: owner ? { owner } : undefined,
+  13 |     orderBy: { createdAt: 'desc' }
+  14 |   }); {
+  clientVersion: '5.22.0',
+  errorCode: undefined
+}
+ GET /api/gifts 500 in 133ms (compile: 3ms, render: 130ms)
