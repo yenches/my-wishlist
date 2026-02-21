@@ -156,32 +156,37 @@ export default function Admin() {
   return (
     <div className="min-h-screen bg-[#09090b] p-6 md:p-10 text-white font-sans">
       <div className="max-w-6xl mx-auto">
-        <nav className="flex items-center justify-between mb-12 pb-6 border-b border-white/5">
-          <div className="flex items-center gap-6">
-            <h2 className="text-2xl font-bold tracking-tighter">Admin Panel</h2>
-            <Link href="/" className="text-zinc-500 hover:text-white transition-colors flex items-center gap-2 text-sm">
-              <LayoutGrid size={16} /> На сайт
+        <nav className="flex flex-col md:flex-row items-center justify-between gap-4 mb-8 pb-6 border-b border-white/5">
+          <div className="flex w-full md:w-auto items-center justify-between gap-4">
+            <h2 className="text-xl md:text-2xl font-bold tracking-tighter">Admin Panel</h2>
+            <Link href="/" className="text-zinc-500 hover:text-white transition-colors flex items-center gap-2 text-sm bg-white/5 px-3 py-1.5 rounded-lg border border-white/5">
+              <LayoutGrid size={16} /> <span className="hidden sm:inline">На сайт</span>
             </Link>
           </div>
 
-          <div className="flex bg-white/5 rounded-lg p-1 border border-white/5">
-             {["all", "vadim", "margarita"].map((o) => (
-                <button
-                  key={o}
-                  onClick={() => setFilterOwner(o)}
-                  className={`px-3 py-1.5 text-xs font-bold uppercase tracking-wider rounded-md transition-all ${filterOwner === o ? "bg-zinc-700 text-white shadow-sm" : "text-zinc-500 hover:text-zinc-300"}`}
-                >
-                  {o}
-                </button>
-             ))}
-           </div>
+          <div className="flex flex-col sm:flex-row items-center gap-4 w-full md:w-auto">
+             <div className="flex bg-white/5 rounded-lg p-1 border border-white/5 w-full sm:w-auto justify-center">
+                {["all", "vadim", "margarita"].map((o) => (
+                    <button
+                      key={o}
+                      onClick={() => setFilterOwner(o)}
+                      className={`flex-1 sm:flex-none px-3 py-1.5 text-xs font-bold uppercase tracking-wider rounded-md transition-all ${filterOwner === o ? "bg-zinc-700 text-white shadow-sm" : "text-zinc-500 hover:text-zinc-300"}`}
+                    >
+                      {o}
+                    </button>
+                ))}
+             </div>
 
-          <Button onClick={() => {
-            resetForm();
-            setIsModalOpen(true);
-          }}>
-            <Plus size={18} /> Добавить желание
-          </Button>
+             <Button
+                onClick={() => {
+                  resetForm();
+                  setIsModalOpen(true);
+                }}
+                className="w-full sm:w-auto"
+             >
+                <Plus size={18} /> Добавить желание
+             </Button>
+           </div>
         </nav>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
