@@ -1,19 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { GiftCard } from "@/components/GiftCard";
 import { SkeletonCard } from "@/components/SkeletonCard";
 import { WishlistItem } from "@/lib/types";
+import { cn } from "@/lib/utils";
+import { PackageOpen, Sparkles, ArrowUpDown, ArrowDown, ArrowUp } from "lucide-react";
 
 export default function PublicPage() {
   const [items, setItems] = useState<WishlistItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [mounted, setMounted] = useState(false);
   const [sortOrder, setSortOrder] = useState<"newest" | "price_asc" | "price_desc">("newest");
 
   useEffect(() => {
-    setMounted(true);
     fetch("/api/gifts", { cache: "no-store" })
       .then((res) => res.json())
       .then((data) => {
@@ -26,7 +26,7 @@ export default function PublicPage() {
   const sortedItems = [...items].sort((a, b) => {
     if (sortOrder === "price_asc") return a.price - b.price;
     if (sortOrder === "price_desc") return b.price - a.price;
-    return 0; // "newest" is default from API (by id/createdAt)
+    return 0; // Maintain API order (Newest)
   });
 
   const containerVariants = {
@@ -34,63 +34,121 @@ export default function PublicPage() {
     visible: {
       opacity: 1,
       transition: {
-        staggerChildren: 0.1,
-        delayChildren: 0.2
+        staggerChildren: 0.05
       }
     }
   };
 
   return (
-    <main className="min-h-screen p-6 md:p-12 relative overflow-hidden bg-transparent text-zinc-100 font-sans">
-      {/* Global BackgroundEffects handles the background now, removing the local blob to avoid clutter */}
+    <main className="min-h-screen relative text-zinc-100 font-sans selection:bg-violet-500/30 pb-32">
+      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-12 relative z-10">
 
-      <div className="max-w-6xl mx-auto relative z-10">
-        <header className="flex flex-col items-center mb-12 space-y-4">
-          <span className="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-zinc-400 text-xs uppercase tracking-[0.2em]">
+        {/* Header Section */}
+        <header className="flex flex-col items-center text-center mb-16 space-y-8">
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-zinc-400 text-[10px] font-bold uppercase tracking-[0.2em] backdrop-blur-md shadow-lg"
+          >
+            <Sparkles size={12} className="text-violet-400" />
             My Wishlist
-          </span>
-          <h1 className="text-5xl md:text-7xl font-bold tracking-tighter bg-gradient-to-b from-white to-zinc-500 bg-clip-text text-transparent">
-            wishlist 2026
-          </h1>
+          </motion.div>
 
-          {/* Сортировка */}
-          <div className="mt-8 h-10">
-            {mounted ? (
-              <select
-                className="bg-zinc-900/50 border border-white/10 text-zinc-300 text-sm rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary/50"
-                value={sortOrder}
-                onChange={(e) => setSortOrder(e.target.value as any)}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
+            className="relative"
+          >
+            <h1 className="text-6xl md:text-8xl lg:text-9xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-white via-zinc-200 to-zinc-600 drop-shadow-2xl">
+              WISHLIST
+            </h1>
+            <span className="absolute -bottom-4 right-0 md:right-4 text-4xl md:text-5xl font-light text-zinc-500 tracking-widest bg-clip-text text-transparent bg-gradient-to-br from-zinc-400 to-zinc-700">
+              2026
+            </span>
+          </motion.div>
+
+          {/* Sorting Pills */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4 }}
+            className="mt-8 flex flex-wrap justify-center gap-2"
+          >
+            <div className="p-1 bg-zinc-900/40 backdrop-blur-xl border border-white/5 rounded-full flex items-center gap-1 shadow-xl">
+              <button
+                onClick={() => setSortOrder("newest")}
+                className={cn(
+                  "px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-300 flex items-center gap-2",
+                  sortOrder === "newest"
+                    ? "bg-white text-black shadow-lg"
+                    : "text-zinc-400 hover:text-white hover:bg-white/5"
+                )}
               >
-                <option value="newest">Сначала новые</option>
-                <option value="price_asc">Сначала дешевые</option>
-                <option value="price_desc">Сначала дорогие</option>
-              </select>
-            ) : (
-              <div className="bg-zinc-900/50 border border-white/10 h-9 w-[150px] rounded-lg animate-pulse" />
-            )}
-          </div>
+                Newest
+              </button>
+              <button
+                onClick={() => setSortOrder("price_asc")}
+                className={cn(
+                  "px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-300 flex items-center gap-2",
+                  sortOrder === "price_asc"
+                    ? "bg-white text-black shadow-lg"
+                    : "text-zinc-400 hover:text-white hover:bg-white/5"
+                )}
+              >
+                Price <ArrowUp size={12} />
+              </button>
+              <button
+                onClick={() => setSortOrder("price_desc")}
+                className={cn(
+                  "px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-300 flex items-center gap-2",
+                  sortOrder === "price_desc"
+                    ? "bg-white text-black shadow-lg"
+                    : "text-zinc-400 hover:text-white hover:bg-white/5"
+                )}
+              >
+                Price <ArrowDown size={12} />
+              </button>
+            </div>
+          </motion.div>
         </header>
 
-        {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-             {Array.from({ length: 6 }).map((_, i) => (
-               <SkeletonCard key={i} />
-             ))}
-          </div>
-        ) : items.length === 0 ? (
-          <div className="text-center text-zinc-500 mt-20">Список пока пуст...</div>
-        ) : (
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pb-32"
-          >
-            {sortedItems.map((item) => (
-              <GiftCard key={item.id} item={item} />
-            ))}
-          </motion.div>
-        )}
+        {/* Content Grid */}
+        <div className="min-h-[400px]">
+          {loading ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
+               {Array.from({ length: 8 }).map((_, i) => (
+                 <SkeletonCard key={i} />
+               ))}
+            </div>
+          ) : items.length === 0 ? (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="flex flex-col items-center justify-center py-20 text-zinc-500"
+            >
+              <div className="p-6 bg-white/5 rounded-full mb-4">
+                 <PackageOpen size={48} strokeWidth={1} className="opacity-50" />
+              </div>
+              <p className="text-xl font-light tracking-wide">The wishlist is currently empty.</p>
+            </motion.div>
+          ) : (
+            <motion.div
+              variants={containerVariants}
+              initial="hidden"
+              animate="visible"
+              layout
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8"
+            >
+              <AnimatePresence mode="popLayout">
+                {sortedItems.map((item) => (
+                  <GiftCard key={item.id} item={item} />
+                ))}
+              </AnimatePresence>
+            </motion.div>
+          )}
+        </div>
       </div>
     </main>
   );
