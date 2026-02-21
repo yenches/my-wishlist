@@ -8,10 +8,10 @@ export default function LandingPage() {
       <div className="relative z-10 flex flex-col items-center gap-12 w-full max-w-4xl">
         <div className="text-center space-y-4">
            <span className="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-zinc-400 text-xs uppercase tracking-[0.2em]">
-            Select Wishlist
+            Вишлист
           </span>
           <h1 className="text-5xl md:text-7xl font-bold tracking-tighter bg-gradient-to-b from-white to-zinc-500 bg-clip-text text-transparent">
-            Choose Persona
+            Кого порадуем?
           </h1>
         </div>
 
@@ -25,8 +25,7 @@ export default function LandingPage() {
             <div className="w-24 h-24 mb-6 rounded-full bg-gradient-to-tr from-zinc-700 to-zinc-900 flex items-center justify-center group-hover:scale-110 transition-transform duration-500 border border-white/5 relative z-10">
                 <User size={40} className="text-zinc-400" />
             </div>
-            <h2 className="text-3xl font-bold mb-2 relative z-10">Vadim</h2>
-            <p className="text-zinc-500 text-sm tracking-widest uppercase relative z-10">The Tech Enthusiast</p>
+            <h2 className="text-3xl font-bold mb-2 relative z-10">Вадим</h2>
           </Link>
 
           <Link
@@ -38,8 +37,7 @@ export default function LandingPage() {
              <div className="w-24 h-24 mb-6 rounded-full bg-gradient-to-tr from-pink-500/20 to-pink-900/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-500 border border-pink-500/20 relative z-10">
                 <Sparkles size={40} className="text-pink-400" />
             </div>
-            <h2 className="text-3xl font-bold mb-2 text-pink-100 relative z-10">Margarita</h2>
-            <p className="text-pink-300/60 text-sm tracking-widest uppercase relative z-10">The Dreamer</p>
+            <h2 className="text-3xl font-bold mb-2 text-pink-100 relative z-10">Маргарита</h2>
           </Link>
         </div>
       </div>
