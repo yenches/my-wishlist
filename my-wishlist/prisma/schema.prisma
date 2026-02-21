@@ -24,5 +24,6 @@ model Gift {
   // links    Json
   links       String
   description String?
+  owner       String   @default("vadim")
   createdAt   DateTime @default(now())
 }

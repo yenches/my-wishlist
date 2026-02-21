@@ -14,9 +14,10 @@ export default function Admin() {
   const [items, setItems] = useState<WishlistItem[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<WishlistItem | null>(null);
+  const [filterOwner, setFilterOwner] = useState<string>("all");
   
   // Состояние формы
-  const [form, setForm] = useState<Partial<WishlistItem>>({ title: "", price: 0, links: [], image: "", description: "" });
+  const [form, setForm] = useState<Partial<WishlistItem>>({ title: "", price: 0, links: [], image: "", description: "", owner: "vadim" });
 
   const refresh = () => {
     fetch("/api/gifts", { cache: "no-store" })
@@ -41,13 +42,14 @@ export default function Admin() {
     setEditingItem(item);
     setForm({
         ...item,
-        links: item.links || []
+        links: item.links || [],
+        owner: item.owner || "vadim"
     });
     setIsModalOpen(true);
   };
 
   const resetForm = () => {
-    setForm({ title: "", price: 0, links: [], image: "", description: "" });
+    setForm({ title: "", price: 0, links: [], image: "", description: "", owner: "vadim" });
     setEditingItem(null);
     setIsModalOpen(false);
   }
@@ -161,6 +163,19 @@ export default function Admin() {
               <LayoutGrid size={16} /> На сайт
             </Link>
           </div>
+
+          <div className="flex bg-white/5 rounded-lg p-1 border border-white/5">
+             {["all", "vadim", "margarita"].map((o) => (
+                <button
+                  key={o}
+                  onClick={() => setFilterOwner(o)}
+                  className={`px-3 py-1.5 text-xs font-bold uppercase tracking-wider rounded-md transition-all ${filterOwner === o ? "bg-zinc-700 text-white shadow-sm" : "text-zinc-500 hover:text-zinc-300"}`}
+                >
+                  {o}
+                </button>
+             ))}
+           </div>
+
           <Button onClick={() => {
             resetForm();
             setIsModalOpen(true);
@@ -170,7 +185,9 @@ export default function Admin() {
         </nav>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {items.map((item) => (
+          {items
+            .filter(i => filterOwner === 'all' || (i.owner || 'vadim') === filterOwner)
+            .map((item) => (
             <GiftCard 
               key={item.id} 
               item={item} 
@@ -210,6 +227,25 @@ export default function Admin() {
               </div>
 
               <form onSubmit={handleSubmit} className="space-y-5">
+                <div className="space-y-2">
+                   <label className="text-xs font-bold uppercase tracking-widest text-zinc-500 ml-1">Владелец</label>
+                   <div className="flex gap-4 p-2 bg-zinc-900/50 rounded-xl border border-white/5">
+                      {["vadim", "margarita"].map((o) => (
+                        <label key={o} className="flex items-center gap-2 cursor-pointer hover:text-white transition-colors text-zinc-400">
+                           <input
+                              type="radio"
+                              name="owner"
+                              value={o}
+                              checked={(form.owner || "vadim") === o}
+                              onChange={(e) => setForm({...form, owner: e.target.value})}
+                              className="accent-violet-500 w-4 h-4"
+                           />
+                           <span className="capitalize text-sm font-medium">{o}</span>
+                        </label>
+                      ))}
+                   </div>
+                </div>
+
                 <div className="space-y-2">
                   <label className="text-xs font-bold uppercase tracking-widest text-zinc-500 ml-1">Название</label>
                   <Input 

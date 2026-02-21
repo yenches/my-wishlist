@@ -10,4 +10,5 @@ export interface WishlistItem {
   image: string;
   links: LinkItem[];
   description?: string;
+  owner?: string;
 }

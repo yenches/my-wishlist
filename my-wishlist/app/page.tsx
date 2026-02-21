@@ -1,97 +1,48 @@
-"use client";
+import Link from "next/link";
+import { Sparkles, User } from "lucide-react";
 
-import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import { GiftCard } from "@/components/GiftCard";
-import { SkeletonCard } from "@/components/SkeletonCard";
-import { WishlistItem } from "@/lib/types";
-
-export default function PublicPage() {
-  const [items, setItems] = useState<WishlistItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [mounted, setMounted] = useState(false);
-  const [sortOrder, setSortOrder] = useState<"newest" | "price_asc" | "price_desc">("newest");
-
-  useEffect(() => {
-    setMounted(true);
-    fetch("/api/gifts", { cache: "no-store" })
-      .then((res) => res.json())
-      .then((data) => {
-        setItems(data);
-        setLoading(false);
-      })
-      .catch((err) => console.error("Ошибка:", err));
-  }, []);
-
-  const sortedItems = [...items].sort((a, b) => {
-    if (sortOrder === "price_asc") return a.price - b.price;
-    if (sortOrder === "price_desc") return b.price - a.price;
-    return 0; // "newest" is default from API (by id/createdAt)
-  });
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-        delayChildren: 0.2
-      }
-    }
-  };
-
+export default function LandingPage() {
   return (
-    <main className="min-h-screen p-6 md:p-12 relative overflow-hidden bg-transparent text-zinc-100 font-sans">
-      {/* Global BackgroundEffects handles the background now, removing the local blob to avoid clutter */}
+    <div className="min-h-screen flex flex-col items-center justify-center p-6 text-zinc-100 font-sans relative overflow-hidden">
 
-      <div className="max-w-6xl mx-auto relative z-10">
-        <header className="flex flex-col items-center mb-12 space-y-4">
-          <span className="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-zinc-400 text-xs uppercase tracking-[0.2em]">
-            My Wishlist
+      <div className="relative z-10 flex flex-col items-center gap-12 w-full max-w-4xl">
+        <div className="text-center space-y-4">
+           <span className="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-zinc-400 text-xs uppercase tracking-[0.2em]">
+            Select Wishlist
           </span>
           <h1 className="text-5xl md:text-7xl font-bold tracking-tighter bg-gradient-to-b from-white to-zinc-500 bg-clip-text text-transparent">
-            wishlist 2026
+            Choose Persona
           </h1>
+        </div>
 
-          {/* Сортировка */}
-          <div className="mt-8 h-10">
-            {mounted ? (
-              <select
-                className="bg-zinc-900/50 border border-white/10 text-zinc-300 text-sm rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary/50"
-                value={sortOrder}
-                onChange={(e) => setSortOrder(e.target.value as any)}
-              >
-                <option value="newest">Сначала новые</option>
-                <option value="price_asc">Сначала дешевые</option>
-                <option value="price_desc">Сначала дорогие</option>
-              </select>
-            ) : (
-              <div className="bg-zinc-900/50 border border-white/10 h-9 w-[150px] rounded-lg animate-pulse" />
-            )}
-          </div>
-        </header>
-
-        {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-             {Array.from({ length: 6 }).map((_, i) => (
-               <SkeletonCard key={i} />
-             ))}
-          </div>
-        ) : items.length === 0 ? (
-          <div className="text-center text-zinc-500 mt-20">Список пока пуст...</div>
-        ) : (
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pb-32"
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
+          <Link
+            href="/vadim"
+            className="group relative flex flex-col items-center justify-center p-12 bg-zinc-900/40 backdrop-blur-xl border border-white/5 rounded-3xl hover:border-white/20 hover:bg-zinc-800/40 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl"
           >
-            {sortedItems.map((item) => (
-              <GiftCard key={item.id} item={item} />
-            ))}
-          </motion.div>
-        )}
+             <div className="absolute inset-0 bg-gradient-to-b from-transparent to-zinc-900/50 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-3xl pointer-events-none" />
+
+            <div className="w-24 h-24 mb-6 rounded-full bg-gradient-to-tr from-zinc-700 to-zinc-900 flex items-center justify-center group-hover:scale-110 transition-transform duration-500 border border-white/5 relative z-10">
+                <User size={40} className="text-zinc-400" />
+            </div>
+            <h2 className="text-3xl font-bold mb-2 relative z-10">Vadim</h2>
+            <p className="text-zinc-500 text-sm tracking-widest uppercase relative z-10">The Tech Enthusiast</p>
+          </Link>
+
+          <Link
+            href="/margarita"
+            className="group relative flex flex-col items-center justify-center p-12 bg-zinc-900/40 backdrop-blur-xl border border-white/5 rounded-3xl hover:border-pink-500/30 hover:bg-pink-900/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-pink-500/10"
+          >
+             <div className="absolute inset-0 bg-gradient-to-b from-transparent to-pink-900/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-3xl pointer-events-none" />
+
+             <div className="w-24 h-24 mb-6 rounded-full bg-gradient-to-tr from-pink-500/20 to-pink-900/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-500 border border-pink-500/20 relative z-10">
+                <Sparkles size={40} className="text-pink-400" />
+            </div>
+            <h2 className="text-3xl font-bold mb-2 text-pink-100 relative z-10">Margarita</h2>
+            <p className="text-pink-300/60 text-sm tracking-widest uppercase relative z-10">The Dreamer</p>
+          </Link>
+        </div>
       </div>
-    </main>
+    </div>
   );
 }

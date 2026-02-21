@@ -4,8 +4,12 @@ import { WishlistItem, LinkItem } from '@/lib/types';
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(req: Request) {
+  const { searchParams } = new URL(req.url);
+  const owner = searchParams.get('owner');
+
   const gifts = await prisma.gift.findMany({
+    where: owner ? { owner } : undefined,
     orderBy: { createdAt: 'desc' }
   });
 
@@ -19,7 +23,7 @@ export async function GET() {
 
 export async function POST(req: Request) {
   const body = await req.json();
-  const { title, price, image, links, description } = body;
+  const { title, price, image, links, description, owner } = body;
 
   const newGift = await prisma.gift.create({
     data: {
@@ -28,6 +32,7 @@ export async function POST(req: Request) {
       image,
       links: JSON.stringify(links || []),
       description: description || null,
+      owner: owner || "vadim",
     },
   });
 
@@ -51,6 +56,7 @@ export async function PATCH(req: Request) {
   if (dataToUpdate.price !== undefined) {
     dataToUpdate.price = Number(dataToUpdate.price);
   }
+  // owner is already in ...updates, no special handling needed unless validation
 
   try {
     const updatedGift = await prisma.gift.update({
