@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Plus, LayoutGrid, X, Sparkles, Trash2 } from "lucide-react";
+import { Plus, LayoutGrid, X, Sparkles, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/Button";
 import { GiftCard } from "@/components/GiftCard";
 import { Input } from "@/components/Input";
@@ -18,6 +18,11 @@ export default function Admin() {
   
   // Состояние формы
   const [form, setForm] = useState<Partial<WishlistItem>>({ title: "", price: 0, links: [], image: "", description: "", owner: "vadim" });
+
+  // Состояние для загрузки изображений
+  const [imageMode, setImageMode] = useState<'url' | 'upload'>('url');
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   const refresh = () => {
     fetch("/api/gifts", { cache: "no-store" })
@@ -45,6 +50,17 @@ export default function Admin() {
         links: item.links || [],
         owner: item.owner || "vadim"
     });
+
+    if (item.image && item.image.startsWith('/uploads/')) {
+        setImageMode('upload');
+        setPreviewUrl(item.image);
+        setSelectedFile(null);
+    } else {
+        setImageMode('url');
+        setPreviewUrl(null);
+        setSelectedFile(null);
+    }
+
     setIsModalOpen(true);
   };
 
@@ -52,6 +68,9 @@ export default function Admin() {
     setForm({ title: "", price: 0, links: [], image: "", description: "", owner: "vadim" });
     setEditingItem(null);
     setIsModalOpen(false);
+    setSelectedFile(null);
+    setPreviewUrl(null);
+    setImageMode('url');
   }
 
   const handleAddLink = () => {
@@ -73,6 +92,19 @@ export default function Admin() {
     setForm({ ...form, links: newLinks });
   };
 
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+        const file = e.target.files[0];
+        setSelectedFile(file);
+        setPreviewUrl(URL.createObjectURL(file));
+    }
+  };
+
+  const clearFile = () => {
+      setSelectedFile(null);
+      setPreviewUrl(null);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -86,11 +118,13 @@ export default function Admin() {
         return;
     }
 
-    try {
-        if (form.image) new URL(form.image);
-    } catch (_) {
-        toast.error("Введите корректный URL картинки");
-        return;
+    if (imageMode === 'url' && form.image) {
+        try {
+            new URL(form.image);
+        } catch (_) {
+            toast.error("Введите корректный URL картинки");
+            return;
+        }
     }
 
     if (form.links) {
@@ -111,14 +145,36 @@ export default function Admin() {
 
     try {
       const method = editingItem ? "PATCH" : "POST";
-      const body = editingItem ? { ...form, id: editingItem.id } : form;
+
+      const formData = new FormData();
+      if (editingItem) {
+          formData.append('id', String(editingItem.id));
+      }
+      formData.append('title', form.title || "");
+      formData.append('price', String(form.price));
+      formData.append('description', form.description || "");
+      formData.append('owner', form.owner || "vadim");
+      formData.append('links', JSON.stringify(form.links || []));
+
+      if (imageMode === 'upload') {
+          if (selectedFile) {
+              formData.append('file', selectedFile);
+          } else if (!previewUrl) {
+              // User cleared the image in upload mode
+              formData.append('image', "");
+          }
+          // If selectedFile is null but previewUrl exists, we are keeping the old image.
+          // We don't append 'image' or 'file', so backend preserves it.
+      } else {
+          // URL mode
+          formData.append('image', form.image || "");
+      }
 
       const loadingToast = toast.loading("Сохранение...");
 
       const res = await fetch("/api/gifts", {
         method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+        body: formData,
       });
 
       toast.dismiss(loadingToast);
@@ -274,13 +330,56 @@ export default function Admin() {
                       placeholder="50000"
                     />
                   </div>
+
                   <div className="space-y-2">
-                    <label className="text-xs font-bold uppercase tracking-widest text-zinc-500 ml-1">Фото (URL)</label>
-                    <Input 
-                      value={form.image}
-                      onChange={(e) => setForm({...form, image: e.target.value})}
-                      placeholder="https://..."
-                    />
+                    <label className="text-xs font-bold uppercase tracking-widest text-zinc-500 ml-1">Фото</label>
+                    <div className="flex bg-zinc-900/50 rounded-lg p-1 border border-white/5 mb-2 w-full">
+                        <button
+                            type="button"
+                            onClick={() => setImageMode('url')}
+                            className={`flex-1 py-1.5 text-xs font-bold uppercase tracking-wider rounded-md transition-all ${imageMode === 'url' ? "bg-zinc-700 text-white shadow-sm" : "text-zinc-500 hover:text-zinc-300"}`}
+                        >
+                            URL
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setImageMode('upload')}
+                            className={`flex-1 py-1.5 text-xs font-bold uppercase tracking-wider rounded-md transition-all ${imageMode === 'upload' ? "bg-zinc-700 text-white shadow-sm" : "text-zinc-500 hover:text-zinc-300"}`}
+                        >
+                            Файл
+                        </button>
+                    </div>
+
+                    {imageMode === 'url' ? (
+                        <Input
+                            value={form.image}
+                            onChange={(e) => setForm({...form, image: e.target.value})}
+                            placeholder="https://..."
+                        />
+                    ) : (
+                        <div className="relative">
+                            {!previewUrl ? (
+                                 <label className="flex flex-col items-center justify-center w-full h-[42px] border border-white/10 rounded-xl cursor-pointer hover:border-violet-500 hover:bg-zinc-900/50 transition-colors bg-zinc-900/30">
+                                    <div className="flex items-center gap-2">
+                                        <Upload className="w-4 h-4 text-zinc-500" />
+                                        <span className="text-sm text-zinc-500 font-medium">Загрузить фото</span>
+                                    </div>
+                                    <input type="file" className="hidden" accept="image/*" onChange={handleFileChange} />
+                                </label>
+                            ) : (
+                                <div className="relative w-full h-32 bg-zinc-900 rounded-xl overflow-hidden border border-white/10 group">
+                                    <img src={previewUrl} alt="Preview" className="w-full h-full object-cover" />
+                                    <button
+                                        type="button"
+                                        onClick={clearFile}
+                                        className="absolute top-2 right-2 p-1.5 bg-black/50 text-white rounded-full hover:bg-red-500 transition-colors backdrop-blur-sm"
+                                    >
+                                        <X size={16} />
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    )}
                   </div>
                 </div>
 
