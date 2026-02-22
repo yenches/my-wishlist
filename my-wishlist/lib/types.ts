@@ -11,5 +11,4 @@ export interface WishlistItem {
   links: LinkItem[];
   description?: string;
   owner?: string;
-  isReserved?: boolean;
 }

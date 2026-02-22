@@ -17,7 +17,7 @@ export default function Admin() {
   const [filterOwner, setFilterOwner] = useState<string>("all");
   
   // Состояние формы
-  const [form, setForm] = useState<Partial<WishlistItem>>({ title: "", price: 0, links: [], image: "", description: "", owner: "vadim", isReserved: false });
+  const [form, setForm] = useState<Partial<WishlistItem>>({ title: "", price: 0, links: [], image: "", description: "", owner: "vadim" });
 
   const refresh = () => {
     fetch("/api/gifts", { cache: "no-store" })
@@ -49,7 +49,7 @@ export default function Admin() {
   };
 
   const resetForm = () => {
-    setForm({ title: "", price: 0, links: [], image: "", description: "", owner: "vadim", isReserved: false });
+    setForm({ title: "", price: 0, links: [], image: "", description: "", owner: "vadim" });
     setEditingItem(null);
     setIsModalOpen(false);
   }
@@ -251,15 +251,6 @@ export default function Admin() {
                           ))}
                       </div>
 
-                      <label className="flex items-center gap-2 cursor-pointer hover:text-white transition-colors text-zinc-400 pl-4 border-l border-white/10">
-                          <input
-                              type="checkbox"
-                              checked={form.isReserved || false}
-                              onChange={(e) => setForm({...form, isReserved: e.target.checked})}
-                              className="accent-violet-500 w-4 h-4"
-                          />
-                          <span className="text-sm font-medium">Зарезервировано</span>
-                      </label>
                    </div>
                 </div>
 

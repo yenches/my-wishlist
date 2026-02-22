@@ -25,6 +25,5 @@ model Gift {
   links       String
   description String?
   owner       String   @default("vadim")
-  isReserved  Boolean  @default(false)
   createdAt   DateTime @default(now())
 }

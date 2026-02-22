@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { Trash2, Gift, Edit, ExternalLink, Lock } from "lucide-react";
+import { Trash2, Gift, Edit, ExternalLink } from "lucide-react";
 import Image from "next/image";
 import { useState, useRef } from "react";
 import { WishlistItem } from "@/lib/types";
@@ -85,7 +85,7 @@ export const GiftCard = ({ item, onDelete, onEdit, showActions = false, theme }:
               src={item.image}
               alt={item.title}
               fill
-              className={`object-cover transition-transform duration-700 group-hover:scale-105 ${item.isReserved ? 'grayscale' : ''}`}
+              className="object-cover transition-transform duration-700 group-hover:scale-105"
               onError={() => setImageError(true)}
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             />
@@ -97,19 +97,10 @@ export const GiftCard = ({ item, onDelete, onEdit, showActions = false, theme }:
           <div className="absolute bottom-3 left-3 px-2.5 py-1 bg-black/60 backdrop-blur-md rounded-lg border border-white/10 text-white text-xs font-bold z-20">
             {item.price ? formatPrice(item.price) : "Бесценно"}
           </div>
-
-          {/* Reserved Badge */}
-          {item.isReserved && (
-             <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] z-10 flex items-center justify-center">
-                <div className="px-4 py-2 bg-black/80 backdrop-blur-md rounded-xl border border-white/10 text-white text-sm font-bold uppercase tracking-widest flex items-center gap-2 shadow-xl transform rotate-[-5deg]">
-                    <Lock size={14} /> Reserved
-                </div>
-             </div>
-          )}
         </div>
 
         <div className="p-5 flex flex-col flex-grow relative z-20">
-          <h3 className={`text-lg font-bold mb-3 truncate leading-tight transition-colors ${item.isReserved ? 'text-zinc-400' : 'text-white'}`} title={item.title}>
+          <h3 className="text-lg font-bold mb-3 truncate leading-tight transition-colors text-white" title={item.title}>
             {item.title}
           </h3>
 

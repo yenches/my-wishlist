@@ -30,11 +30,11 @@ export default function LandingPage() {
             className="text-5xl md:text-8xl font-bold tracking-tighter leading-tight"
           >
             <span className="bg-gradient-to-b from-white to-zinc-500 bg-clip-text text-transparent">
-              Make Wishes
+              Исполняй
             </span>
             <br />
             <span className="bg-gradient-to-r from-violet-400 via-fuchsia-400 to-white bg-clip-text text-transparent">
-              Come True.
+              Мечты.
             </span>
           </motion.h1>
 
@@ -44,7 +44,7 @@ export default function LandingPage() {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="text-lg md:text-xl text-zinc-400 max-w-xl mx-auto"
           >
-             Выберите персону, чтобы посмотреть список желаний и забронировать подарок.
+             Выберите персону, чтобы посмотреть список желаний и выбрать идеальный подарок.
           </motion.p>
         </div>
 
@@ -100,9 +100,9 @@ export default function LandingPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 {[
-                    { step: "01", title: "Выберите подарок", desc: "Просмотрите список желаний и найдите то, что хотите подарить." },
-                    { step: "02", title: "Забронируйте", desc: "Нажмите кнопку, чтобы другие знали, что этот подарок уже занят." },
-                    { step: "03", title: "Подарите", desc: "Используйте ссылки для покупки или купите в удобном магазине." }
+                    { step: "01", title: "Выберите персону", desc: "Перейдите в список желаний Вадима или Маргариты." },
+                    { step: "02", title: "Найдите идею", desc: "Изучите список желаний и выберите то, что хотите подарить." },
+                    { step: "03", title: "Подарите радость", desc: "Перейдите по ссылке в магазин или купите подарок самостоятельно." }
                 ].map((item, i) => (
                     <div key={i} className="bg-white/5 border border-white/5 p-8 rounded-2xl relative overflow-hidden group hover:bg-white/10 transition-colors">
                         <div className="text-6xl font-black text-white/5 absolute -top-4 -right-4 select-none group-hover:text-white/10 transition-colors">
